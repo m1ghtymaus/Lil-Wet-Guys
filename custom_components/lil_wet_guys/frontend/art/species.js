@@ -59,6 +59,11 @@ export const SPECIES = {
     top: 11, topLen: 26, topLeaves: 1, tuft: 5, vines: 5, vineLen: 78, perVine: 9, stem: '#5f8f3a', roots: true, leafGrowth: 0.25,
     leaf: { shape: 'heart', L: 18, W: 14, color: '#2f7d32', gloss: true },
   },
+  philodendron_brasil: {
+    name: 'Brazil Pothos', latin: "Philodendron hederaceum 'Brasil'", rig: 'trailing',
+    top: 11, topLen: 26, topLeaves: 1, tuft: 5, vines: 5, vineLen: 76, perVine: 9, stem: '#7f9f3c', roots: true, leafGrowth: 0.25,
+    leaf: { shape: 'heart', L: 19, W: 15, color: '#2b6d2e', mid: '#5f9a35', vari: '#bcd843', variType: 'brasil', ribColor: '#d6e57a', gloss: true },
+  },
   lipstick_plant: {
     name: 'Lipstick Plant', latin: 'Aeschynanthus radicans', rig: 'trailing',
     top: 15, topLen: 26, topLeaves: 2, tuft: 6, vines: 5, vineLen: 76, perVine: 11, stem: '#6b5a3a', flowers: '#d22e3a',

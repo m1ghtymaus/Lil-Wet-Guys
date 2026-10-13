@@ -3,6 +3,14 @@
 Versions follow MAJOR.MINOR.PATCH: patch for fixes, minor for new features, major
 when updating needs you to do something.
 
+## 0.15.0 — 2026-10-12
+
+### Added
+- Brazil Pothos (Philodendron hederaceum 'Brasil'): the Heartleaf Philodendron's
+  variegated cultivar, with a ragged lime stripe down the middle of each heart
+  leaf that fades through lighter green and feathers out along the veins, wide
+  on some leaves and a thin streak on others, and a care preset.
+
 ## 0.14.0 — 2026-10-09
 
 ### Added

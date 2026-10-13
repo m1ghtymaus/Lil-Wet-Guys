@@ -153,6 +153,7 @@ To change a plant later, use the pencil next to it on the integration page
 - Asparagus Fern (*Asparagus densiflorus 'Sprengeri'*)
 - Banana Plant (*Musa spp.*)
 - Black Raven ZZ Plant (*Zamioculcas zamiifolia 'Raven'*)
+- Brazil Pothos (*Philodendron hederaceum 'Brasil'*)
 - Cylindrical Snake Plant (*Dracaena angolensis*)
 - Dragon Tail Plant (*Epipremnum pinnatum*)
 - Dragon Tree (*Dracaena marginata*)

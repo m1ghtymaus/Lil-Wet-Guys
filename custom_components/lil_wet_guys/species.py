@@ -83,6 +83,11 @@ SPECIES: dict[str, Species] = {
         "Water when the top inch of soil is dry.",
         feed_ml=5,
     ),
+    "philodendron_brasil": Species(
+        "Brazil Pothos", "Philodendron hederaceum 'Brasil'", "bright_indirect", 8, 60, 85,
+        "Water when the top inch of soil is dry. Bright light keeps the lime stripes bold; in low light new leaves come in plain green.",
+        feed_ml=5,
+    ),
     "lipstick_plant": Species(
         "Lipstick Plant", "Aeschynanthus radicans", "bright_indirect", 6, 65, 80,
         "Keep the soil lightly moist.",

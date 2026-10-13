@@ -354,6 +354,41 @@ function variegate(ctx, o, L, W, shape, sw) {
       }
       return patch + streaks.map((d, i) => (d ? `<path d="${d}" fill="none" stroke="${vc}" stroke-width="${f1(widths[i])}" stroke-linecap="round"/>` : '')).join('') + flecks;
     }
+    case 'brasil': {
+      // Philodendron 'Brasil': a lime stripe down the midrib, ragged and off-centre,
+      // wide on some leaves and a thin streak on others, fading out through lighter
+      // green and feathering along the side veins.
+      const amount = 0.25 + 0.9 * ctx.r(k, 'ba'); // 0.25 .. 1.15
+      const ts = [0.03, 0.14, 0.28, 0.42, 0.56, 0.7, 0.83, 0.94];
+      const band = (grow) => {
+        const right = [], left = [];
+        ts.forEach((t, i) => {
+          const id = k * 13 + i;
+          const room = heartHalf(t) * W * 0.8;
+          const taper = Math.sin(Math.PI * Math.min(1, t * 1.1)) ** 0.6;
+          const dx = (ctx.r(id, 'bx') - 0.5) * W * 0.08;
+          const hw = (r) => Math.min(room, (W * 0.04 + W * 0.1 * amount * (0.55 + 0.9 * r)) * taper * grow + W * 0.015);
+          right.push([dx + hw(ctx.r(id, 'br')), -L * t]);
+          left.unshift([dx - hw(ctx.r(id, 'bl')), -L * t]);
+        });
+        return smooth([...right, ...left], true);
+      };
+      let feathers = '';
+      for (const sd of [-1, 1]) {
+        const n = Math.round(1 + 2.5 * amount);
+        for (let i = 0; i < n; i++) {
+          const id = k * 29 + i * 2 + (sd > 0 ? 1 : 0);
+          const t0 = 0.12 + 0.62 * ctx.r(id, 'ft');
+          const t1 = t0 + 0.07 + 0.08 * ctx.r(id, 'fy');
+          const x0 = sd * W * (0.05 + 0.08 * amount);
+          const x1 = sd * heartHalf(t1) * W * (0.42 + 0.3 * ctx.r(id, 'fx'));
+          feathers += `M${f1(x0)} ${f1(-L * t0)}Q${f1((x0 + x1) / 2)} ${f1(-L * (t0 + 0.02))} ${f1(x1)} ${f1(-L * t1)}`;
+        }
+      }
+      return `<path d="${band(1.4)}" fill="${ctx.fill(o.mid)}"/>`
+        + `<path d="${feathers}" fill="none" stroke="${vc}" stroke-width="${f1(W * 0.045)}" stroke-linecap="round" stroke-opacity=".9"/>`
+        + `<path d="${band(1)}" fill="${vc}"/>`;
+    }
     case 'tricolor': {
       // Ficus 'Tineke': a cream margin, then a band of soft grey-green, then a dark
       // green middle, each a little off-centre so the edges look uneven.
