@@ -128,6 +128,12 @@ ha-card.shelf { padding: 0; overflow: hidden; background: #4e3326; }
 @keyframes lwg-flit { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(18px, -9px); } 50% { transform: translate(34px, 3px); } 75% { transform: translate(14px, 8px); } }
 @keyframes lwg-flap { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
 @media (prefers-reduced-motion: reduce) { .spook, .flit, .flit svg { animation: none; } }
+/* Christmas: the lights twinkle where they hang; snowflakes drift down each shelf. */
+.glow.bulb { opacity: .55; animation-name: lwg-twinkle; animation-timing-function: ease-in-out; }
+@keyframes lwg-twinkle { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+.flake { position: absolute; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; background: radial-gradient(circle, #fff 0 40%, rgba(255,255,255,.55) 55%, transparent 72%); opacity: 0; will-change: transform, opacity; animation: lwg-snow 9s linear infinite; }
+@keyframes lwg-snow { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: .95; } 50% { transform: translate(var(--drift), calc(var(--fall) * .5)); } 88% { opacity: .9; } 100% { transform: translate(0, var(--fall)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .glow.bulb { animation: none; opacity: .8; } .flake { animation: none; opacity: .85; } }
 .shelf .header { position: relative; width: fit-content; max-width: calc(100% - 24px); box-sizing: border-box; margin: -6px auto 14px; padding: 3px 14px; background: #f7f0dc; color: #2f2a26; border: 2px solid #2f2a26; border-radius: 8px; font-size: 17px; font-weight: 600; text-align: center; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
 .shelf .grid { position: relative; gap: 6px; }
 .shelf .tile { background: none; border-radius: 0; padding: 0 2px 5px; }
@@ -434,12 +440,14 @@ class LilWetGuysCard extends HTMLElement {
     for (const layer of [svg, props]) layer.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svg.innerHTML = shelf.svg;
     props.innerHTML = shelf.props;
-    // Fireflies, ghosts and bats move as their own little layers, so the shelf itself
+    // Fireflies, ghosts, bats, twinkling lights and snow move as their own little layers, so the shelf itself
     // never repaints.
     lights.innerHTML = shelf.glows.map((f) => {
       const at = `left:${f.x.toFixed(1)}px;top:${f.y.toFixed(1)}px;--d:${f.size.toFixed(1)}px;animation-delay:-${f.delay.toFixed(2)}s`;
       if (f.kind === 'ghost') return `<i class="spook${f.flip ? ' flip' : ''}" style="${at};animation-duration:${f.dur.toFixed(1)}s">${GHOST_SVG}</i>`;
       if (f.kind === 'bat') return `<i class="flit" style="${at};animation-duration:${f.dur.toFixed(1)}s">${BAT_SVG}</i>`;
+      if (f.kind === 'bulb') return `<i class="glow bulb" style="${at};--c:${f.color};animation-duration:${f.dur.toFixed(1)}s"></i>`;
+      if (f.kind === 'snow') return `<i class="flake" style="${at};--fall:${f.fall.toFixed(1)}px;--drift:${f.drift.toFixed(1)}px;animation-duration:${f.dur.toFixed(1)}s"></i>`;
       return `<i class="glow" style="${at};--c:${f.color}"></i>`;
     }).join('');
   }
@@ -447,7 +455,7 @@ class LilWetGuysCard extends HTMLElement {
   /**
    * The holiday the bookshelf dresses up for: today's, if the integration's Holiday
    * decorations setting is on (each plant's status carries it). The card's own
-   * `holiday` option ('halloween' or 'none') overrides it, for previews.
+   * `holiday` option ('halloween', 'christmas' or 'none') overrides it, for previews.
    */
   _holiday() {
     if (this._config.holiday) return this._config.holiday === 'none' ? null : this._config.holiday;

@@ -517,10 +517,14 @@ function cobweb() {
 
 /* ------------------------------------------------------------ Halloween */
 
-/** Which holiday the shelf dresses up for on a date, if any: Halloween runs 1 October to 1 November. */
+/**
+ * Which holiday the shelf dresses up for on a date, if any: Halloween runs 1 October
+ * to 1 November, Christmas 1 December to 1 January.
+ */
 export function holidayOn(date) {
   const m = date.getMonth(), d = date.getDate();
   if (m === 9 || (m === 10 && d === 1)) return 'halloween';
+  if (m === 11 || (m === 0 && d === 1)) return 'christmas';
   return null;
 }
 
@@ -657,6 +661,149 @@ function batBunting(len) {
     }
   });
   return s;
+}
+
+/* ------------------------------------------------------------ Christmas */
+
+const RED = '#d8383d', GOLD = '#f2c53d', FIR = '#2f7a43', FIR_DARK = '#215c33', SNOW = '#f7fbff';
+
+/** A glass bulb on a string of Christmas lights, hanging from y = 0. */
+const bulb = (color) => `<rect x="-1.3" y="-.4" width="2.6" height="2.6" rx=".5" fill="#2c4f37" stroke="${LINE}" stroke-width=".7"/>`
+  + `<path d="M-1.9 2Q-2.9 5.8 0 8.6Q2.9 5.8 1.9 2Z" fill="${color}" stroke="${LINE}" stroke-width=".8" stroke-linejoin="round"/>`
+  + '<ellipse cx="-.7" cy="4.2" rx=".5" ry="1.1" fill="#fff" fill-opacity=".7"/>';
+const BULBS = ['#ff4545', '#3fd36a', '#ffcf3a', '#3f9bff', '#ff8b3a'];
+
+/** A bow: two loops and two tails either side of a knot at (x, y). */
+const bow = (x, y, color, r = 3) => [-1, 1].map((sd) =>
+  `<path d="M${f1(x)} ${f1(y)}Q${f1(x + sd * r * 1.5)} ${f1(y - r * 1.3)} ${f1(x + sd * r * 1.3)} ${f1(y - r * 0.1)}Q${f1(x + sd * r)} ${f1(y + r * 0.3)} ${f1(x)} ${f1(y)}Z" fill="${color}" stroke="${LINE}" stroke-width=".9" stroke-linejoin="round"/>`
+  + `<path d="M${f1(x)} ${f1(y)}L${f1(x + sd * r * 0.8)} ${f1(y + r * 1.2)}L${f1(x + sd * r * 0.3)} ${f1(y + r)}Z" fill="${color}" stroke="${LINE}" stroke-width=".8" stroke-linejoin="round"/>`).join('')
+  + `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * 0.35)}" fill="${shade(color, -0.15)}" stroke="${LINE}" stroke-width=".8"/>`;
+
+function xmasTree() {
+  // A little fir in a red bucket: three tiers with scalloped hems, gold tinsel,
+  // baubles and a glowing star on top.
+  const tier = (y, hw, ht) => `<path d="M${f1(-hw)} ${f1(y)}L${f1(-hw * 0.16)} ${f1(y - ht)}Q0 ${f1(y - ht - 1.4)} ${f1(hw * 0.16)} ${f1(y - ht)}L${f1(hw)} ${f1(y)}`
+    + `Q${f1(hw * 0.66)} ${f1(y + 2.4)} ${f1(hw * 0.33)} ${f1(y)}Q0 ${f1(y + 2.4)} ${f1(-hw * 0.33)} ${f1(y)}Q${f1(-hw * 0.66)} ${f1(y + 2.4)} ${f1(-hw)} ${f1(y)}Z" `
+    + `fill="${FIR}" stroke="${LINE}" stroke-width="1.4" stroke-linejoin="round"/>`
+    + `<path d="M${f1(-hw * 0.5)} ${f1(y - 1)}L${f1(-hw * 0.12)} ${f1(y - ht * 0.8)}" stroke="#4f9a5a" stroke-width="1.1" stroke-linecap="round"/>`;
+  const balls = [[-8, -12, RED], [4.6, -11.6, '#4a8fe0'], [10, -14.6, GOLD], [-3.6, -21.4, GOLD], [5, -21.8, RED], [-4.4, -29.4, '#4a8fe0'], [2.6, -31, RED], [-9.6, -15.8, '#e8eef2']];
+  return halo(0, -38, 11, '#ffe27a')
+    + `<rect x="-2" y="-10" width="4" height="4" fill="#7a5a3a" stroke="${LINE}" stroke-width="1.1"/>`
+    + `<path d="M-6.4 0L-7.6 -7.4H7.6L6.4 0Z" fill="${RED}" stroke="${LINE}" stroke-width="1.4" stroke-linejoin="round"/>`
+    + `<path d="M-7.3 -5.4H7.3" stroke="${GOLD}" stroke-width="1.3"/>`
+    + tier(-9, 14.5, 13) + tier(-18, 11.2, 11) + tier(-26, 8, 10.6)
+    + `<path d="M-11.6 -12.6Q0 -9.4 10.6 -15.4M-8.6 -21.4Q0 -18.6 7.8 -23.6M-5.4 -29.6Q0 -27.6 5 -31" fill="none" stroke="${GOLD}" stroke-width="1.2" stroke-linecap="round"/>`
+    + balls.map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="${c}" stroke="${LINE}" stroke-width=".8"/><circle cx="${f1(x - 0.6)}" cy="${f1(y - 0.6)}" r=".5" fill="#fff" fill-opacity=".8"/>`).join('')
+    + star(0, -38, 5, '#ffd84a');
+}
+
+function presents() {
+  // A stack of wrapped presents: a big red one, a green one on top with a bow, and a
+  // small blue one beside them.
+  const box = (x, y, w, h, paper, ribbon) => `<rect x="${f1(x)}" y="${f1(y - h)}" width="${f1(w)}" height="${f1(h)}" rx=".8" fill="${paper}" stroke="${LINE}" stroke-width="1.4"/>`
+    + `<path d="M${f1(x + w / 2)} ${f1(y - h + 0.7)}V${f1(y - 0.7)}M${f1(x + 0.7)} ${f1(y - h * 0.55)}H${f1(x + w - 0.7)}" stroke="${ribbon}" stroke-width="2"/>`
+    + `<path d="M${f1(x + 1.4)} ${f1(y - h + 1.6)}V${f1(y - h * 0.62)}" stroke="#fff" stroke-opacity=".3" stroke-width="1.2" stroke-linecap="round"/>`;
+  const dots = [[7.2, -6], [12.4, -5.4], [9.4, -2.4], [12.6, -1.4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".7" fill="#f4f1ea"/>`).join('');
+  return box(-15, 0, 19, 13, RED, GOLD)
+    + box(5.4, 0, 9, 8, '#4f7fb8', '#f4f1ea') + dots + bow(9.9, -8, '#f4f1ea', 2.4)
+    + box(-11.6, -13, 12.2, 9, FIR, RED) + bow(-5.5, -22, RED, 3.2);
+}
+
+function snowman() {
+  // A snowman with a top hat, coal eyes, a carrot nose, a red scarf and twig arms.
+  const ball = (y, r) => `<circle cx="0" cy="${f1(y)}" r="${r}" fill="${SNOW}" stroke="${LINE}" stroke-width="1.4"/>`
+    + `<path d="M${f1(r * 0.5)} ${f1(y - r * 0.75)}Q${f1(r * 1.05)} ${f1(y)} ${f1(r * 0.4)} ${f1(y + r * 0.82)}" fill="none" stroke="#c9d8e6" stroke-width="${f1(r * 0.3)}" stroke-linecap="round"/>`;
+  return `<ellipse cx="0" cy="-.4" rx="11" ry="1.8" fill="${SNOW}" stroke="${LINE}" stroke-width="1"/>`
+    + inked('M-4.6 -19.6L-11.6 -24.4M-9 -22.6L-10.4 -26M4.6 -19.4L11.8 -22.8M9.4 -21.8L11.4 -25.4', '#6b4a32', 1.2)
+    + ball(-7.6, 8) + ball(-18.8, 6)
+    + '<circle cx="0" cy="-20.4" r=".8" fill="#2f2a26"/><circle cx="0" cy="-17" r=".8" fill="#2f2a26"/><circle cx="0" cy="-13.6" r=".8" fill="#2f2a26"/>'
+    + ball(-28.4, 4.8)
+    + `<path d="M-5 -24.4Q0 -22.2 5 -24.4L5 -22.4Q0 -20.2 -5 -22.4Z" fill="${RED}" stroke="${LINE}" stroke-width="1" stroke-linejoin="round"/>`
+    + `<path d="M2 -22.6L3.6 -15.6L6.4 -16.4L4.6 -22.8Z" fill="${RED}" stroke="${LINE}" stroke-width="1" stroke-linejoin="round"/>`
+    + '<path d="M4 -15.8L4.2 -14.4M5.2 -16.1L5.6 -14.8" stroke="#d8383d" stroke-width=".9" stroke-linecap="round"/>'
+    + `<ellipse cx="0" cy="-32.4" rx="5.8" ry="1.3" fill="#2f2b35" stroke="${LINE}" stroke-width="1"/>`
+    + `<path d="M-3.6 -32.6V-40Q0 -40.8 3.6 -40V-32.6Z" fill="#2f2b35" stroke="${LINE}" stroke-width="1" stroke-linejoin="round"/>`
+    + `<path d="M-3.6 -34.6H3.6" stroke="${RED}" stroke-width="1.5"/>`
+    + '<circle cx="-1.7" cy="-29.4" r=".75" fill="#2f2a26"/><circle cx="1.7" cy="-29.4" r=".75" fill="#2f2a26"/>'
+    + '<path d="M.2 -28L5.2 -27.1L.2 -26.6Z" fill="#f08a24" stroke="#2f2a26" stroke-width=".6" stroke-linejoin="round"/>'
+    + '<path d="M-2 -25.9Q0 -24.6 2 -25.9" fill="none" stroke="#2f2a26" stroke-width=".8" stroke-linecap="round" stroke-dasharray=".1 1.2"/>'
+    + '<ellipse cx="-3.2" cy="-27" rx=".9" ry=".55" fill="#ff8a8a" fill-opacity=".6"/><ellipse cx="3.2" cy="-27" rx=".9" ry=".55" fill="#ff8a8a" fill-opacity=".6"/>';
+}
+
+function gingerbread() {
+  // A gingerbread man waving, with white icing trim and gumdrop buttons.
+  const body = 'M-2.4 -15.6L-8.8 -14.6Q-10.8 -13.2 -9.2 -11.8L-3.8 -11.4L-4.4 -6.4L-7.4 -1.8Q-7.8 .6 -5.4 .2L-1.6 -3.6Q0 -4.6 1.6 -3.6'
+    + 'L5.4 .2Q7.8 .6 7.4 -1.8L4.4 -6.4L3.8 -11.4L9.6 -15Q11.4 -17.4 9.4 -18.6L2.4 -15.6A5.4 5.4 0 1 0 -2.4 -15.6Z';
+  return `<path d="${body}" fill="#c27a3e" stroke="${LINE}" stroke-width="1.4" stroke-linejoin="round"/>`
+    + '<path d="M-8.4 -14.4l.8 .9l-.8 .9l.8 .9M8.2 -17.4l.9 .6l-.4 1l.9 .6M-6.8 -2.4l.8 .9l.9 -.9l.8 .9M4.6 -2.4l.8 .9l.9 -.9l.8 .9" fill="none" stroke="#fdfaf2" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<circle cx="-1.8" cy="-21.2" r=".8" fill="#2f2a26"/><circle cx="1.8" cy="-21.2" r=".8" fill="#2f2a26"/>'
+    + '<path d="M-2 -18.8Q0 -17 2 -18.8" fill="none" stroke="#fdfaf2" stroke-width=".9" stroke-linecap="round"/>'
+    + `<circle cx="0" cy="-12.6" r="1.3" fill="${RED}" stroke="${LINE}" stroke-width=".7"/><circle cx="0" cy="-9" r="1.3" fill="#3fae5a" stroke="${LINE}" stroke-width=".7"/>`;
+}
+
+function cocoa() {
+  // A red mug of cocoa piled with marshmallows, steaming.
+  return '<path d="M-1 -18.4q-1.6 -2 0 -4q1.6 -2 0 -4M3 -18q-1.4 -1.8 0 -3.6q1.4 -1.8 0 -3.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/>'
+    + inked('M7 -11.4Q12.6 -11.6 12 -6.6Q11.4 -2.8 6.8 -3.6', RED, 2)
+    + `<path d="M-7.4 -14L-6.8 -1.6Q-6.6 0 -4.8 0H4.8Q6.6 0 6.8 -1.6L7.4 -14Z" fill="${RED}" stroke="${LINE}" stroke-width="1.4" stroke-linejoin="round"/>`
+    + '<path d="M-7.1 -8.6H7.1M-7 -6.6H7" stroke="#fdfaf2" stroke-width="1" stroke-opacity=".85"/>'
+    + '<path d="M-5.4 -12V-3.6" stroke="#fff" stroke-opacity=".3" stroke-width="1.3" stroke-linecap="round"/>'
+    + `<ellipse cx="0" cy="-14" rx="7.4" ry="1.8" fill="#6b3f2a" stroke="${LINE}" stroke-width="1.2"/>`
+    + [[-2.4, -15.6], [1.2, -16], [3.8, -15]].map(([x, y]) => `<rect x="${f1(x - 1.5)}" y="${f1(y - 1.1)}" width="3" height="2.4" rx=".7" fill="#fbf7ef" stroke="${LINE}" stroke-width=".7"/>`).join('');
+}
+
+function stocking(len) {
+  // A red stocking with a fluffy white cuff and green heel and toe, hung on a gold cord
+  // from the shelf above, a candy cane peeking out of the top.
+  const y = len;
+  return `<path d="M0 0V${f1(y)}" stroke="${GOLD}" stroke-width="1"/>`
+    + inked(`M2.6 ${f1(y + 2)}V${f1(y - 4.6)}Q2.6 ${f1(y - 7)} 4.6 ${f1(y - 7)}Q6.6 ${f1(y - 7)} 6.6 ${f1(y - 5)}`, '#fdfaf2', 1.4)
+    + `<path d="M2.6 ${f1(y + 2)}V${f1(y - 4.6)}Q2.6 ${f1(y - 7)} 4.6 ${f1(y - 7)}Q6.6 ${f1(y - 7)} 6.6 ${f1(y - 5)}" fill="none" stroke="${RED}" stroke-width="1.4" stroke-dasharray="1.1 1.2"/>`
+    + `<path d="M-5 ${f1(y + 4)}V${f1(y + 17)}Q-5 ${f1(y + 24)} 2 ${f1(y + 24)}H8Q12 ${f1(y + 24)} 12 ${f1(y + 20)}Q12 ${f1(y + 16)} 8 ${f1(y + 16)}H5V${f1(y + 4)}Z" fill="${RED}" stroke="${LINE}" stroke-width="1.3" stroke-linejoin="round"/>`
+    + `<path d="M8.4 ${f1(y + 16)}Q12 ${f1(y + 16)} 12 ${f1(y + 20)}Q12 ${f1(y + 24)} 8.4 ${f1(y + 24)}Q10 ${f1(y + 20)} 8.4 ${f1(y + 16)}Z" fill="${FIR}" stroke="${LINE}" stroke-width="1" stroke-linejoin="round"/>`
+    + `<path d="M-5 ${f1(y + 19)}Q-5 ${f1(y + 24)} 0 ${f1(y + 24)}Q-1.2 ${f1(y + 20.6)} -5 ${f1(y + 19)}Z" fill="${FIR}" stroke="${LINE}" stroke-width="1" stroke-linejoin="round"/>`
+    + `<rect x="-6.6" y="${f1(y)}" width="13.2" height="5.6" rx="2.6" fill="#fbf7ef" stroke="${LINE}" stroke-width="1.3"/>`
+    + `<path d="M-4 ${f1(y + 1.8)}h1.2M0 ${f1(y + 3.2)}h1.2M3.4 ${f1(y + 1.6)}h1.2" stroke="#d9d2c2" stroke-width="1" stroke-linecap="round"/>`;
+}
+
+function ornaments(len) {
+  // Three glass baubles hung at different lengths from the shelf above.
+  return [[-9, 0.72, RED, 4.2], [0, 1, GOLD, 5], [9, 0.55, '#4a8fe0', 3.8]].map(([x, f, color, r]) => {
+    const y = len * f, cy = y + 1.8 + r;
+    return `<path d="M${x} 0V${f1(y)}" stroke="${THREAD}" stroke-opacity=".55" stroke-width=".8"/>`
+      + `<circle cx="${x}" cy="${f1(cy)}" r="${r}" fill="${color}" stroke="${LINE}" stroke-width="1.2"/>`
+      + `<path d="M${f1(x - r)} ${f1(cy)}Q${x} ${f1(cy + r * 0.45)} ${f1(x + r)} ${f1(cy)}" fill="none" stroke="${shade(color, 0.35)}" stroke-width="1.2"/>`
+      + `<ellipse cx="${f1(x - r * 0.4)}" cy="${f1(cy - r * 0.42)}" rx="${f1(r * 0.22)}" ry="${f1(r * 0.32)}" fill="#fff" fill-opacity=".75" transform="rotate(30 ${f1(x - r * 0.4)} ${f1(cy - r * 0.42)})"/>`
+      + `<rect x="${f1(x - 1.4)}" y="${f1(y)}" width="2.8" height="2" rx=".4" fill="#d9c27a" stroke="${LINE}" stroke-width=".7"/>`;
+  }).join('');
+}
+
+function wreath(len) {
+  // A fir wreath with clusters of red berries and a red bow, hung on a ribbon.
+  const R = 9, cy = len + R;
+  let needles = '';
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * Math.PI * 2, r = R + (i % 2 ? 1.6 : -1.6);
+    const x = r * Math.cos(a), y = cy + r * Math.sin(a), t = a + Math.PI / 2;
+    needles += `M${f1(x - Math.cos(t) * 1.4)} ${f1(y - Math.sin(t) * 1.4)}l${f1(Math.cos(t) * 2.8)} ${f1(Math.sin(t) * 2.8)}`;
+  }
+  const berries = [0.6, 2.4, 4.2].map((a) => {
+    const x = R * Math.cos(a), y = cy + R * Math.sin(a);
+    return [[0, 0], [1.6, 0.9], [-0.4, 1.7]].map(([dx, dy]) => `<circle cx="${f1(x + dx)}" cy="${f1(y + dy)}" r="1.05" fill="${RED}" stroke="${LINE}" stroke-width=".6"/>`).join('');
+  }).join('');
+  return `<path d="M0 0V${f1(cy - R)}" stroke="${RED}" stroke-width="1.6"/>`
+    + `<circle cx="0" cy="${f1(cy)}" r="${R}" fill="none" stroke="${LINE}" stroke-width="7.8"/>`
+    + `<circle cx="0" cy="${f1(cy)}" r="${R}" fill="none" stroke="${FIR}" stroke-width="5.4"/>`
+    + `<path d="${needles}" stroke="#4f9a5a" stroke-width=".9" stroke-linecap="round"/>`
+    + berries + bow(0, cy - R, RED, 3.4);
+}
+
+function holly() {
+  // A sprig of holly: three spiky leaves and a cluster of red berries.
+  const leafPath = 'M0 0Q1.4 -3.4 2.6 -2.2Q3.6 -4 4.8 -2.4Q6 -3.8 7.2 -2Q8.6 -2.2 10 0Q8.6 2.2 7.2 2Q6 3.8 4.8 2.4Q3.6 4 2.6 2.2Q1.4 3.4 0 0Z';
+  return [-150, -30, 90].map((rot) => `<g transform="rotate(${rot})"><path d="${leafPath}" fill="${FIR}" stroke="${LINE}" stroke-width=".9" stroke-linejoin="round"/>`
+    + `<path d="M1 0H8.6" stroke="#4f9a5a" stroke-width=".7" stroke-linecap="round"/></g>`).join('')
+    + [[-1.2, -0.6], [1.3, -0.8], [0, 1.2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="${RED}" stroke="${LINE}" stroke-width=".7"/><circle cx="${f1(x - 0.5)}" cy="${f1(y - 0.5)}" r=".45" fill="#fff" fill-opacity=".7"/>`).join('');
 }
 
 /** A vine winding up a post, with heart leaves. Pixels in, pixels out. */
@@ -1005,18 +1152,47 @@ export function drawBookshelf(g, rand) {
     potions: ITEMS.potions,
     books: ITEMS.books,
   };
-  const halloween = g.holiday === 'halloween';
-  const pool = halloween ? HALLOWEEN : ITEMS;
+  // Christmas: a little tree, presents, a snowman and gingerbread, cocoa, stockings,
+  // baubles and wreaths hung from the shelf above, and holly on the posts.
+  const hang = (draw, k, width, lo, hi, extra = 0) => () => {
+    const at = claim(width * k);
+    if (!at) return false;
+    wall += place(draw(between(lo, hi) * (at.row.floor - hangFrom(at)) / k + extra), at.x, hangFrom(at), k);
+    return true;
+  };
+  const CHRISTMAS = {
+    tree: stand(xmasTree, S(1.9), 32),
+    presents: stand(presents, S(1.9), 32),
+    snowman: stand(snowman, S(1.9), 26),
+    gingerbread: stand(gingerbread, S(2), 22),
+    cocoa: stand(cocoa, S(2), 26),
+    stocking: hang(stocking, S(1.7), 20, 0.12, 0.22, 3),
+    ornaments: hang(ornaments, S(1.7), 28, 0.14, 0.26, 3),
+    wreath: hang(wreath, S(1.7), 22, 0.06, 0.14, 2),
+    holly: () => {
+      const side = rand() < 0.5 ? 'L' : 'R';
+      const y = between(top + 24, h - bottom - 24);
+      if (!postFree(side, y - 16, y + 16)) return false;
+      posts[side].push([y - 16, y + 16]);
+      frameProps += place(holly(), side === 'L' ? left / 2 : w - right / 2, y, S(1.8), { rot: between(0, 360) });
+      return true;
+    },
+    candle: ITEMS.candle,
+    books: ITEMS.books,
+  };
+  const halloween = g.holiday === 'halloween', christmas = g.holiday === 'christmas';
+  const pool = halloween ? HALLOWEEN : christmas ? CHRISTMAS : ITEMS;
+  const favourites = halloween ? ['pumpkins', 'cobweb'] : christmas ? ['presents', 'snowman'] : ['books', 'books'];
 
   // A different handful every time, always starting with something magical: whimsy
   // surprises per plant, as many as there's room for. Once every kind has had a turn
   // they come round again, so a very whimsical shelf can have two of a thing.
   const whimsy = Math.min(4, Math.max(0, g.whimsy ?? 1));
   const wanted = Math.round(whimsy * rows.reduce((n, row) => n + row.pots.length, 0));
-  let queue = wanted ? [halloween ? 'pumpkins' : shuffled(MAGIC, rand)[0]] : [];
+  let queue = wanted ? [halloween ? 'pumpkins' : christmas ? 'tree' : shuffled(MAGIC, rand)[0]] : [];
   let placed = 0;
   for (let tries = 0; placed < wanted && tries < wanted * 3 + 10; tries++) {
-    if (!queue.length) queue = shuffled([...Object.keys(pool), ...(halloween ? ['pumpkins', 'cobweb'] : ['books', 'books'])], rand);
+    if (!queue.length) queue = shuffled([...Object.keys(pool), ...favourites], rand);
     if (pool[queue.shift()]()) placed++;
   }
 
@@ -1042,9 +1218,67 @@ export function drawBookshelf(g, rand) {
     });
   }
 
+  // At Christmas, a string of coloured lights swags across the top of every shelf (on a
+  // fir garland under the crown), each bulb glowing and twinkling, and snow drifts
+  // down past the plants.
+  let lights = '';
+  if (christmas) {
+    const lively = Math.min(1.5, whimsy);
+    const stops = [x0, ...(g.dividers ?? []), x1];
+    rows.forEach((row, r) => {
+      const from = r === 0 ? top : rows[r - 1].bottom;
+      const y0 = from + 2;
+      let wire = '', bulbs = '', needles = '', bows = '';
+      let n = Math.floor(rand() * BULBS.length);
+      for (let c = 0; c + 1 < stops.length; c++) {
+        const a = stops[c] + (c ? DIVIDER / 2 : 0), b = stops[c + 1] - (c + 2 < stops.length ? DIVIDER / 2 : 0);
+        const swags = Math.max(1, Math.round((b - a) / 130));
+        for (let j = 0; j < swags; j++) {
+          const xa = a + ((b - a) * j) / swags, xb = a + ((b - a) * (j + 1)) / swags;
+          const sag = Math.min(24, (xb - xa) * 0.15);
+          wire += `M${f1(xa)} ${f1(y0)}Q${f1((xa + xb) / 2)} ${f1(y0 + sag * 2)} ${f1(xb)} ${f1(y0)}`;
+          if (j || c) bows += place(bow(0, 0, RED, 3.4), xa, y0 + S(2), S(2.6));
+          const m = Math.max(3, Math.round((xb - xa) / (22 * u)));
+          for (let k = 1; k < m; k++) {
+            const t = k / m, x = xa + (xb - xa) * t, y = y0 + sag * 4 * t * (1 - t);
+            const tilt = (Math.atan((sag * 4 * (1 - 2 * t)) / (xb - xa)) * 180) / Math.PI;
+            const color = BULBS[n++ % BULBS.length];
+            const k2 = S(1.7);
+            bulbs += place(bulb(color), x, y, k2, { rot: tilt });
+            glows.push({ kind: 'bulb', x, y: y + 5.2 * k2, size: S(between(20, 26)), delay: between(0, 3), dur: between(1.6, 3.2), color });
+          }
+          if (r === 0) {
+            // Fir needles along the garland.
+            for (let t = 0.015; t < 1; t += 0.03) {
+              const x = xa + (xb - xa) * t, y = y0 + sag * 4 * t * (1 - t);
+              const sd = Math.round(t * 33) % 2 ? 1 : -1;
+              needles += `M${f1(x)} ${f1(y)}l${f1(sd * S(2.6))} ${f1(S(5.4))}M${f1(x)} ${f1(y)}l${f1(-sd * S(2.2))} ${f1(-S(5))}`;
+            }
+          }
+        }
+      }
+      if (r === 0) {
+        // The garland: a fat dark rope with a lighter top and needles sticking out.
+        lights += inked(wire, FIR_DARK, S(9))
+          + `<path d="${wire}" fill="none" stroke="${FIR}" stroke-width="${f1(S(5))}" stroke-linecap="round" transform="translate(0 ${f1(-S(1.4))})"/>`
+          + `<path d="${needles}" stroke="#4f9a5a" stroke-width="${f1(S(1.3))}" stroke-linecap="round"/>` + bows;
+      }
+      lights += `<path d="${wire}" fill="none" stroke="#24452f" stroke-width="${f1(Math.max(1, S(0.9)))}"/>` + bulbs;
+      // Snowflakes, each starting somewhere up the shelf and falling to the plank.
+      const nf = Math.round(((x1 - x0) / 34) * lively);
+      for (let i = 0; i < nf; i++) {
+        const y = between(from + 6, row.floor - 40);
+        glows.push({
+          kind: 'snow', x: x0 + ((i + rand()) / nf) * (x1 - x0), y, fall: row.floor - 12 - y, drift: between(-12, 12),
+          size: S(between(5, 9)), delay: between(0, 12), dur: between(7, 12),
+        });
+      }
+    });
+  }
+
   // Fireflies drifting about every shelf, fewer on a less whimsical one.
   rows.forEach((row, r) => {
-    if (halloween) return;
+    if (halloween || christmas) return;
     const from = r === 0 ? top : rows[r - 1].bottom;
     const n = Math.round((3 + rand() * 2) * Math.min(1.5, whimsy));
     for (let i = 0; i < n; i++) {
@@ -1064,6 +1298,23 @@ export function drawBookshelf(g, rand) {
       + `<rect x="${f1(x0 - 2)}" y="${f1(f)}" width="${f1(x1 - x0 + 4)}" height="${f1(Math.max(6, row.bottom - f))}" fill="${WOOD.front}" stroke="${LINE}" stroke-width="2"/>`
       + `<path d="M${f1(x0)} ${f1(f + 2.6)}H${f1(x1)}" stroke="${WOOD.light}" stroke-width="1.6" stroke-opacity=".8"/>`
       + `<rect x="${f1(x0 - 1)}" y="${f1(row.bottom - 4)}" width="${f1(x1 - x0 + 2)}" height="3" fill="${WOOD.frontDark}"/>`;
+    if (christmas) {
+      // Snow lying along the plank, lumpy on top, with a few lumps spilling over the edge.
+      let d = `M${f1(x0 - 2)} ${f1(t + 1)}`;
+      for (let x = x0 - 2; x < x1 + 2;) {
+        const nx = Math.min(x1 + 2, x + between(12, 26));
+        d += `Q${f1((x + nx) / 2)} ${f1(t - between(3, 6))} ${f1(nx)} ${f1(t - between(0.4, 1.4))}`;
+        x = nx;
+      }
+      d += `L${f1(x1 + 2)} ${f1(t + 4)}`;
+      for (let x = x1 + 2; x > x0 - 2;) {
+        const nx = Math.max(x0 - 2, x - between(16, 40));
+        d += rand() < 0.4 ? `Q${f1((x + nx) / 2)} ${f1(t + between(8, 11))} ${f1(nx)} ${f1(t + 4)}` : `L${f1(nx)} ${f1(t + 4)}`;
+        x = nx;
+      }
+      planks += `<path d="${d}Z" fill="${SNOW}" stroke="${LINE}" stroke-width="1.6" stroke-linejoin="round"/>`
+        + `<path d="M${f1(x0)} ${f1(t + 2.4)}H${f1(x1)}" stroke="#cfe0ee" stroke-width="1.4"/>`;
+    }
     for (let k = 0; k < 2; k++) {
       const gx = between(x0 + 10, x1 - 70), gy = between(f + 8, Math.max(f + 9, row.bottom - 8));
       planks += `<path d="M${f1(gx)} ${f1(gy)}q20 -3 ${f1(between(40, 60))} 0" fill="none" stroke="${WOOD.frontDark}" stroke-width="1.3" stroke-opacity=".6" stroke-linecap="round"/>`;
@@ -1097,7 +1348,7 @@ export function drawBookshelf(g, rand) {
     frame += `<ellipse cx="${f1(kx)}" cy="${f1(between(top + 30, h - bottom - 30))}" rx="2.6" ry="4" fill="${WOOD.dark}" stroke="${WOOD.light}" stroke-width="1"/>`;
   }
 
-  return { svg: back + wall + planks + frame, props: shelfProps + frameProps, glows };
+  return { svg: back + wall + lights + planks + frame, props: shelfProps + frameProps, glows };
 }
 
 /**
@@ -1150,5 +1401,16 @@ export function propGallery() {
     ['hanging-bat', 'Sleeping bat (Halloween)', hangingBat(), 1.9, [-10, -2, 20, 24]],
     ['flying-bat', 'Flying bat (Halloween)', batShape(), 2, [-10, -6, 20, 10]],
     ['bat-bunting', 'Bat bunting (Halloween)', batBunting(24), 1.7, [-14, -2, 28, 30]],
+    ['xmas-tree', 'Christmas tree (Christmas)', xmasTree(), 1.9, [-17, -46, 34, 48]],
+    ['presents', 'Presents (Christmas)', presents(), 1.9, [-17, -27, 34, 29]],
+    ['snowman', 'Snowman (Christmas)', snowman(), 1.9, [-14, -42, 28, 44]],
+    ['gingerbread', 'Gingerbread man (Christmas)', gingerbread(), 2, [-12, -28, 24, 30]],
+    ['cocoa', 'Cocoa (Christmas)', cocoa(), 2, [-12, -28, 26, 30]],
+    ['stocking', 'Stocking (Christmas)', stocking(6), 1.7, [-9, -2, 23, 34]],
+    ['ornaments', 'Baubles (Christmas)', ornaments(16), 1.7, [-15, -2, 30, 30]],
+    ['wreath', 'Wreath (Christmas)', wreath(6), 1.7, [-13, -2, 26, 30]],
+    ['holly', 'Holly (Christmas)', holly(), 1.8, [-12, -12, 24, 24]],
+    ['lights', 'Christmas lights (Christmas)', [0, 1, 2, 3, 4].map((i) => { const t = (i + 0.5) / 5; return place(bulb(BULBS[i]), -16 + 32 * t, 20 * t * (1 - t), 1, { rot: Math.atan(10 * (1 - 2 * t) / 32) * 180 / Math.PI }); }).join('')
+      + '<path d="M-16 0Q0 10 16 0" fill="none" stroke="#24452f" stroke-width=".9"/>', 1.7, [-17, -2, 34, 20]],
   ].map(([id, label, svg, scale, box]) => ({ id, label, svg, scale, box }));
 }

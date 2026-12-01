@@ -119,6 +119,46 @@ function tetra(L, W, slits = 2, k = 0) {
 }
 
 /**
+ * Epipremnum pinnatum, grown up: the long heart-shaped leaf splits along its veins
+ * into strap-like segments, each cut running in almost to the midrib, the two sides
+ * cut in different places. Every leaf (k) differs: some have a cut or two, some have
+ * more than `slits` a side, and a few none at all.
+ */
+function pinnatum(L, W, slits = 3, k = 0) {
+  const rnd = (i) => {
+    let h = Math.imul(((k + 1) * 2654435761) ^ ((i + 11) * 40503), 2246822519) >>> 0;
+    h ^= h >>> 15;
+    return (h % 1000) / 1000;
+  };
+  // The heart's half-width: widest a third of the way up, tapering to the tip.
+  const env = (t) => W * 0.53 * Math.sin((Math.PI * (t + 0.4)) / 1.4);
+  const y = (t) => -L * t;
+  const gap = 0.055;
+  const n = Math.round(slits * (0.3 + 0.95 * rnd(99)));
+  const half = (sd) => {
+    const cuts = [];
+    for (let j = 0; j < n; j++) {
+      cuts.push(0.3 + ((j + (sd > 0 ? 0.3 : 0.75)) / n) * 0.52 + (rnd(j * 2 + (sd > 0 ? 0 : 1)) - 0.5) * 0.06);
+    }
+    const pts = [];
+    for (let t = 0.04; t < 0.97; t += 0.03) {
+      if (!cuts.some((c) => Math.abs(t - c) < gap * 1.3)) pts.push([t, sd * env(t), y(t)]);
+    }
+    cuts.forEach((c, j) => {
+      pts.push([c - gap, sd * env(c - gap), y(c - gap)]);
+      // In along a vein, which climbs steeply from the midrib, so the inner end sits
+      // well below the opening.
+      pts.push([c, sd * W * (0.05 + 0.07 * rnd(j + 40)), y(c) + L * 0.1]);
+      pts.push([c + gap, sd * env(c + gap), y(c + gap)]);
+    });
+    return pts.sort((u, v) => u[0] - v[0]).map(([, x, yy]) => [x, yy]);
+  };
+  // The base: two shallow rounded lobes either side of the stalk, like the heart's.
+  return smooth([[0, 0], [W * 0.16, L * 0.06], [W * 0.34, L * 0.045], ...half(1), [0, -L],
+    ...half(-1).reverse(), [-W * 0.34, L * 0.045], [-W * 0.16, L * 0.06]], true);
+}
+
+/**
  * Thai Constellation variegation on a monstera leaf: short cream dashes sprayed along
  * the veins of every finger, and now and then a finger that is a solid cream sector.
  */
@@ -242,6 +282,7 @@ export const SHAPES = {
   holes: (L, W) => SHAPES.oval(L, W),
   monstera: (L, W, o) => monstera(L, W, o.slits, o.depth, o.gap),
   tetra: (L, W, o) => tetra(L, W, o.slits, o.k),
+  pinnatum: (L, W, o) => pinnatum(L, W, o.slits, o.k),
   // Persian shield: a long pointed oval with fine teeth.
   serrate: (L, W) => polyline(mirror(L, W, toothed((t) => 0.5 * Math.pow(Math.sin(Math.PI * t), 0.85), 13, 0.035))),
   // Purple passion: a pointed oval, widest low down, with irregular jagged teeth.
@@ -544,8 +585,13 @@ export function leaf(ctx, x, y, a, o) {
   const paint = (hex) => (o.dry != null ? ctx.fillD(hex, o.dry) : ctx.fill(hex));
   const base = o.variType === 'edge' || o.variType === 'tricolor' ? o.vari : o.color;
   let s = `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${deg(a)})">`;
-  s += `<path d="${shape(L, W, o)}" fill="${paint(base)}" stroke="${ctx.line}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-  if (o.variType && o.dry == null) s += variegate(ctx, o, L, W, shape, sw);
+  const outline = shape(L, W, o);
+  s += `<path d="${outline}" fill="${paint(base)}" stroke="${ctx.line}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  if (o.variType && o.dry == null) {
+    s += variegate(ctx, o, L, W, shape, sw);
+    // Marbling painted across a split leaf's narrow cuts: ink the cuts back over it.
+    if (o.shape === 'pinnatum') s += `<path d="${outline}" fill="none" stroke="${ctx.line}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  }
   if (o.shape === 'holes' || (o.shape === 'monstera' && o.windows !== false)) {
     // Monstera windows: shaded ovals between the midrib and the margin, in more
     // rows the older the plant (o.holeRows).

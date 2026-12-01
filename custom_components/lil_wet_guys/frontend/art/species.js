@@ -190,6 +190,13 @@ export const SPECIES = {
     top: 10, topLen: 28, topLeaves: 1, tuft: 4, vines: 5, vineLen: 74, perVine: 7, stem: '#5f8a4a', roots: true, leafGrowth: 0.25,
     leaf: { shape: 'heart', L: 25, W: 14, color: '#4f8c6a', gloss: true },
   },
+  epipremnum_pinnatum_marble: {
+    name: "Epipremnum pinnatum 'Marble'", latin: '', rig: 'trailing',
+    top: 10, topLen: 28, topLeaves: 1, tuft: 4, vines: 5, vineLen: 72, perVine: 7, stem: '#7ea468', roots: true, leafGrowth: 0.3,
+    // Grown up, the leaves split along their veins: more cuts, on more leaves, with age.
+    ages: { leaf: { slits: [[0, 0], [0.6, 1], [0.9, 2], [1.5, 3]] } },
+    leaf: { shape: 'pinnatum', L: 27, W: 15, slits: 2, color: '#46845a', vari: '#eef0dc', variType: 'marble', marble: 1.1, gloss: true },
+  },
   inch_plant: {
     name: 'Inch Plant', latin: 'Tradescantia zebrina', rig: 'trailing',
     top: 11, topLen: 24, topLeaves: 1, tuft: 5, vines: 5, vineLen: 72, perVine: 8, stem: '#7a4a7f', blooms: '#d77fc6', leggy: true,
@@ -244,6 +251,11 @@ export const SPECIES = {
     name: 'Nerve Plant', latin: 'Fittonia albivenis', rig: 'bushy', form: 'peperomia',
     count: 13, len: [12, 30], spread: 1.4, nodes: 1, stem: '#5f7f4a', creep: true, spikes: { n: 2, color: '#d7ddb8', w: 3.2, len: 1.9 },
     leaf: { shape: 'oval', L: 21, W: 16.5, color: '#2a5a30', vari: '#eef3ea', variType: 'ribs', veins: 3, veinW: 0.6, net: true, rib: false },
+  },
+  zebra_plant: {
+    name: 'Zebra Plant', latin: "Aphelandra squarrosa 'Dania'", rig: 'bushy', form: 'zebra',
+    pairs: 5, h: 42, stem: '#5a3b44', bloom: '#f2b81c', wobble: 0.12,
+    leaf: { shape: 'elliptic', L: 62, W: 30, color: '#1e4a2b', vari: '#eef2e8', variType: 'ribs', veins: 6, veinW: 0.42, rib: false, gloss: true },
   },
   persian_shield: {
     name: 'Persian Shield', latin: 'Strobilanthes dyerianus', rig: 'bushy', form: 'obtusifolia', scale: 1.3,

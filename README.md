@@ -118,7 +118,11 @@ and restart. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 - **Holiday decorations** (off by default): dresses the dashboard card's
   bookshelf up for the season. From 1 October to 1 November its add-ons turn to
   Halloween (pumpkins, a cauldron, a witch's hat, bats and cobwebs) with little
-  ghosts floating about the shelves.
+  ghosts floating about the shelves. From 1 December to 1 January it's
+  Christmas: strings of twinkling coloured lights across every shelf, a fir
+  garland under the top, snow on the shelves and snowflakes falling, with a
+  little tree, presents, a snowman, gingerbread, cocoa, stockings, baubles,
+  wreaths and holly.
 
 ## Moving plants to another Home Assistant
 
@@ -159,6 +163,7 @@ To change a plant later, use the pencil next to it on the integration page
 - Dragon Tree (*Dracaena marginata*)
 - Easter Cactus (*Schlumbergera gaertneri*)
 - Elephant Ear (*Alocasia chienlii*)
+- *Epipremnum pinnatum* 'Marble'
 - Golden Pothos (*Epipremnum aureum*)
 - Green Velvet Alocasia (*Alocasia micholitziana 'Frydek'*)
 - Heartleaf Philodendron (*Philodendron hederaceum*)
@@ -199,6 +204,7 @@ To change a plant later, use the pencil next to it on the integration page
 - Weeping Fig (*Ficus benjamina*)
 - White Princess Philodendron (*Philodendron erubescens 'White Princess'*)
 - White Bird of Paradise (*Strelitzia nicolai*)
+- Zebra Plant (*Aphelandra squarrosa 'Dania'*)
 - ZZ Plant (*Zamioculcas zamiifolia*)
 
 **Propagation** is for a cutting rooting in water: pick it, then choose which

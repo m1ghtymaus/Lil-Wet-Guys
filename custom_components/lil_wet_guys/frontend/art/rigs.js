@@ -4,7 +4,7 @@
 // ctx: { p (species def), d (dryness 0-1), ghost, r(i, salt), jit(i, salt, amt),
 //        fill(hex, k), fillD(hex, d), line, drops(i, chance, rank), fell(o) }
 
-import { clamp, lerp, mix } from './color.js';
+import { clamp, lerp, mix, shade } from './color.js';
 import { BX, BY, at, curve, deg, dirv, droopTo, f1, sgn, side, smooth, sub } from './geom.js';
 import { terrarium } from './jar.js';
 import { PROFILES, leaf, stem, strapLeaf } from './leaves.js';
@@ -1298,7 +1298,90 @@ function gynura(ctx) {
   return { back, front };
 }
 
-const BUSHY = { peperomia, obtusifolia, fern, cactus, gynura };
+/** Zebra plant's flower: a golden four-sided cone of overlapping bracts, small pale
+ *  yellow flowers poking out between them. */
+function bractCone(ctx, x, y, a, color, h) {
+  const w = (t) => h * 0.24 * (1 - 0.62 * t); // half-width at height t
+  const gold = ctx.fill(color);
+  let tubes = '';
+  for (let j = 0; j < 2; j++) {
+    const t = 0.34 + 0.26 * j, sd = j % 2 ? 1 : -1;
+    const tx = sd * w(t) * 0.8, ty = -h * t;
+    const tube = `M${f1(tx)} ${f1(ty)}q${f1(sd * 2.2)} ${f1(-0.4)} ${f1(sd * 3.4)} ${f1(-2.2)}`;
+    tubes += `<path d="${tube}" fill="none" stroke="${ctx.line}" stroke-width="3" stroke-linecap="round"/>`
+      + `<path d="${tube}" fill="none" stroke="${ctx.fill('#f9ec9c')}" stroke-width="1.7" stroke-linecap="round"/>`;
+  }
+  const body = `M${f1(-w(0))} 0C${f1(-w(0) * 1.1)} ${f1(-h * 0.45)} ${f1(-w(0.8))} ${f1(-h * 0.85)} 0 ${f1(-h)}`
+    + `C${f1(w(0.8))} ${f1(-h * 0.85)} ${f1(w(0) * 1.1)} ${f1(-h * 0.45)} ${f1(w(0))} 0Z`;
+  let scales = '';
+  for (let j = 0; j < 6; j++) {
+    const t = 0.06 + j * 0.15, yy = -h * t, ww = w(t) * 1.02;
+    scales += `M${f1(-ww)} ${f1(yy)}Q${f1(-ww * 0.5)} ${f1(yy - h * 0.13)} 0 ${f1(yy - h * 0.04)}`
+      + `Q${f1(ww * 0.5)} ${f1(yy - h * 0.13)} ${f1(ww)} ${f1(yy)}`;
+  }
+  return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${deg(a)})">${tubes}`
+    + `<path d="${body}" fill="${gold}" stroke="${ctx.line}" stroke-width="1.2" stroke-linejoin="round"/>`
+    + `<path d="${scales}" fill="none" stroke="${shade(gold, -0.28)}" stroke-width=".9" stroke-linecap="round"/>`
+    + `<path d="M${f1(-w(0.2) * 0.5)} ${f1(-h * 0.2)}Q${f1(-w(0.5) * 0.6)} ${f1(-h * 0.5)} ${f1(-w(0.7) * 0.3)} ${f1(-h * 0.72)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/></g>`;
+}
+
+function zebra(ctx) {
+  // Zebra plant: one short, thick stem in the middle of the pot, stacked with pairs
+  // of big glossy leaves that arch out and down, the pairs crossing at right angles
+  // up the stem (one pair side to side, the next front and back), biggest at the
+  // bottom. Grown past full size it tops out in a golden bract cone; overgrown, the
+  // stem stretches and loses its lowest pairs.
+  const { p, d } = ctx;
+  const lf = p.leaf;
+  const m = mature(ctx);
+  const pairs = ctx.n(p.pairs ?? 5, 1);
+  const bare = Math.round(m * 1.6);
+  const lean = ctx.jit(0, 'zc', 0.08);
+  const len = (p.h ?? 64) * (0.9 + 0.2 * ctx.r(0, 'zl')) * lerp(0.3, 1, Math.min(1, ctx.full)) * (1 + 0.45 * m);
+  const pts = curve(BX, BY + 1, lean, lean * 1.5 + sgn(lean) * d * 0.4, len, 10, 1.1);
+  let behind = '', back = stem(ctx, pts, p.stem, 3.8);
+  const rot = ctx.r(0, 'zr') < 0.5 ? 0 : 1;
+  for (let k = 0; k < pairs; k++) {
+    const u = pairs === 1 ? 1 : k / (pairs - 1);
+    const t = lerp(0.12 + 0.3 * m, 0.88, u);
+    const q = at(pts, t);
+    const sc = (1.1 - 0.36 * u) * (0.92 + 0.16 * ctx.r(k, 'zs'));
+    const across = (k + rot) % 2 === 0;
+    const lean = ((k >> 1) + rot) % 2 ? 1 : -1;
+    for (const sd of [-1, 1]) {
+      const id = k * 2 + (sd > 0 ? 1 : 0);
+      if (k < bare) continue;
+      if (ctx.drops(id)) { if (sd > 0) ctx.fell(lf); continue; }
+      const o = { ...lf, L: lf.L * sc, W: lf.W * sc, k: id };
+      if (across) {
+        // Side-to-side pairs splay out wide and arch over.
+        back += leaf(ctx, q.x, q.y, droopTo(q.a + sd * lerp(1.25, 0.75, u), 0.14 * (1 - u) + d * 0.55), o);
+      } else if (sd < 0) {
+        // Front-and-back pairs: one reaches away behind the stem, foreshortened...
+        behind += leaf(ctx, q.x, q.y, q.a + lean * 0.4 + d * lean * 0.6, { ...o, L: o.L * 0.62 });
+      } else {
+        // ...and the other arches toward you and down, across the stem.
+        back += leaf(ctx, q.x, q.y, droopTo(q.a - lean * 0.75, 0.3 * (1 - u) + d * 0.55), { ...o, L: o.L * 0.8, W: o.W * 1.05 });
+      }
+    }
+  }
+  back = behind + back;
+  // The newest pair, small and upright at the very tip, under the flower.
+  const e = pts[pts.length - 1];
+  for (const sd of [-1, 1]) {
+    back += leaf(ctx, e.x, e.y, e.a + sd * 0.35, { ...lf, L: lf.L * 0.42, W: lf.W * 0.42, k: 18 + (sd > 0 ? 1 : 0) });
+  }
+  if (p.bloom && ctx.full > 1 && !ctx.pup) {
+    // It stands clear of the top leaves on a short stalk.
+    const ca = droopTo(e.a, d * 0.5);
+    const [ux, uy] = dirv(ca);
+    back += stem(ctx, [e, { x: e.x + ux * 9, y: e.y + uy * 9, a: ca }], p.stem, 3)
+      + bractCone(ctx, e.x + ux * 7, e.y + uy * 7, ca, p.bloom, 34 * (1 - 0.3 * d));
+  }
+  return { back };
+}
+
+const BUSHY = { peperomia, obtusifolia, fern, cactus, gynura, zebra };
 const bushy = (ctx) => BUSHY[ctx.p.form](ctx);
 
 export const RIGS = {

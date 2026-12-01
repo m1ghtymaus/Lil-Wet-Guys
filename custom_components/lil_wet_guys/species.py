@@ -192,6 +192,11 @@ SPECIES: dict[str, Species] = {
         "Water when the top 1–2 inches of soil are dry.",
         feed_ml=5,
     ),
+    "epipremnum_pinnatum_marble": Species(
+        "Epipremnum pinnatum 'Marble'", "", "bright_indirect", 9, 60, 85,
+        "Water when the top 1–2 inches of soil are dry. Bright light keeps the cream marbling; it grows a little slower than a plain Dragon Tail.",
+        feed_ml=5,
+    ),
     "inch_plant": Species(
         "Inch Plant", "Tradescantia zebrina", "bright_indirect", 6, 60, 80,
         "Keep the soil lightly moist; water when the top inch is dry.",
@@ -238,6 +243,10 @@ SPECIES: dict[str, Species] = {
     "nerve_plant": Species(
         "Nerve Plant", "Fittonia albivenis", "medium", 4, 60, 80,
         "Keep the soil evenly moist. It flops dramatically when thirsty and perks up after a drink.",
+    ),
+    "zebra_plant": Species(
+        "Zebra Plant", "Aphelandra squarrosa 'Dania'", "bright_indirect", 5, 60, 80,
+        "Keep the soil evenly moist but never soggy; it drops its lower leaves if it dries out. Likes humidity. Snip off the yellow cone once it fades.",
     ),
     "persian_shield": Species(
         "Persian Shield", "Strobilanthes dyerianus", "bright_indirect", 5, 60, 80,

@@ -3,6 +3,28 @@
 Versions follow MAJOR.MINOR.PATCH: patch for fixes, minor for new features, major
 when updating needs you to do something.
 
+## 0.16.0 — 2026-12-01
+
+### Added
+- Zebra Plant (Aphelandra squarrosa 'Dania'): a squat mound of big glossy dark
+  green leaves striped with white veins on one short stem in the middle of the
+  pot, the pairs crossing up the stem and biggest at the bottom. Grown past 100%
+  it flowers, with a golden bract cone standing above the leaves. Young plants
+  start as a single sprout; overgrown ones stretch and lose their lowest leaves.
+  It has a care preset that keeps it evenly moist.
+- Epipremnum pinnatum 'Marble': long heart-shaped leaves on trailing vines,
+  marbled with cream along the veins, some with a broad cream patch. As it grows
+  the leaves split along their veins into strap-like segments, a few cuts a side
+  reaching almost to the midrib, more of them the fuller the plant. It has a
+  care preset.
+- Christmas on the bookshelf: with Holiday decorations on, from 1 December to
+  1 January strings of coloured lights swag across the top of every shelf and
+  twinkle, a fir garland with red bows hangs under the top, snow lies along the
+  shelves and snowflakes drift down past the plants. The add-ons turn to a
+  little Christmas tree, presents, a snowman, a gingerbread man, a mug of cocoa,
+  stockings, baubles and wreaths hung from the shelf above, and holly on the
+  posts.
+
 ## 0.15.0 — 2026-10-12
 
 ### Added
