@@ -159,6 +159,75 @@ function pinnatum(L, W, slits = 3, k = 0) {
 }
 
 /**
+ * Monstera 'Burle Marx Flame'. Young, a whole leaf: broad, wavy and bent to one side
+ * like a flame (where the name comes from). Grown up, a broad heart cut almost to the
+ * midrib into narrow strap-like leaflets set wide apart, about `slits` a side: each
+ * a long arc leaving the midrib and bending up toward the leaf's tip, nested inside
+ * the one below. Nothing is even: every leaflet is its own width, reach and bend,
+ * the two sides differ, and every leaf (k) differs.
+ */
+function flame(L, W, slits = 5, k = 0) {
+  const rnd = (i) => {
+    let h = Math.imul(((k + 1) * 2654435761) ^ ((i + 23) * 40503), 2246822519) >>> 0;
+    h = (h ^ (h >>> 15)) >>> 0; // kept unsigned, so it's always 0..1
+    return (h % 1000) / 1000;
+  };
+  const env = (t) => W * 0.5 * Math.sin((Math.PI * (t + 0.2)) / 1.2);
+  const y = (t) => -L * t;
+  // The whole leaf leans and bends a little to one side, its own way.
+  const bend = (rnd(1) - 0.5) * (slits ? 0.08 : 0.24); // grown leaves only slightly, so the midrib stays on
+  const lean = (pts) => pts.map(([x, yy]) => [x + bend * L * (yy / L) ** 2, yy]);
+  if (!slits) {
+    // Young: whole, wavy-edged, the two halves a little unequal.
+    const half = (sd) => {
+      const out = [];
+      for (let t = 0.04; t < 0.97; t += 0.06) {
+        const wave = 1 + 0.07 * Math.sin(t * 19 + rnd(sd > 0 ? 2 : 3) * 6);
+        out.push([sd * env(t) * 0.82 * wave * (sd > 0 ? 1 : 0.88 + 0.12 * rnd(4)), y(t)]);
+      }
+      return out;
+    };
+    return smooth(lean([[0, L * 0.02], ...half(1), [0, -L], ...half(-1).reverse()]), true);
+  }
+  const half = (sd) => {
+    const o = sd > 0 ? 0 : 50; // each side its own
+    const n = Math.max(2, slits + Math.round((rnd(o + 1) - 0.5) * 1.4));
+    const pts = [];
+    for (let j = 0; j < n; j++) {
+      const u = n === 1 ? 1 : j / (n - 1); // 0 the lowest leaflet, 1 the top one
+      // Each leaflet is a long arc: it leaves the midrib heading out (the low ones
+      // out and down, making the heart's lobes), then turns steadily upward so its
+      // point aims toward the leaf's tip. Each sits inside the one below, like a set
+      // of nested brackets, and every one turns, reaches and leans its own amount.
+      const mid = 0.03 + 0.62 * u + (j && j < n - 1 ? (rnd(o + j) - 0.5) * 0.05 : 0);
+      const a0 = -0.55 + 1.3 * u + (rnd(o + j + 10) - 0.5) * 0.24; // which way it sets off (0 = straight out)
+      const turn = 2.0 - 1.1 * u + (rnd(o + j + 30) - 0.5) * 0.3; // how far it bends upward
+      const len = L * (0.86 - 0.5 * u) * (0.9 + 0.2 * rnd(o + j + 20));
+      const hw = W * (0.042 + 0.014 * rnd(o + j + 40));
+      const lower = [], upper = [];
+      let x = W * 0.045, yy = y(mid);
+      const steps = 10;
+      for (let q = 0; q <= steps; q++) {
+        // Most of the bend comes early, then it runs up the leaf's side, its point
+        // curling in a little at the end.
+        const f = q / steps, ang = a0 + turn * (1 - (1 - f) ** 2.2) + 0.3 * f ** 4;
+        const dx = Math.cos(ang), dy = -Math.sin(ang);
+        const w = q === steps ? 0 : hw * (0.8 + 0.4 * Math.sin(Math.PI * f * 0.7)) * (1 - f ** 4); // strap-like, pointed
+        lower.push([sd * (x - dy * w), yy + dx * w]);
+        if (q < steps) upper.unshift([sd * (x + dy * w), yy - dx * w]);
+        x += (len / steps) * dx;
+        yy += (len / steps) * dy;
+      }
+      pts.push(...lower, ...upper);
+    }
+    // The tip leaflet: the midrib running on to the leaf's point.
+    pts.push([sd * W * 0.05, y(0.72)], [sd * W * (0.05 + 0.02 * rnd(o + 90)), y(0.9)]);
+    return pts;
+  };
+  return smooth(lean([[0, L * 0.02], ...half(1), [0, -L], ...half(-1).reverse()]), true);
+}
+
+/**
  * Thai Constellation variegation on a monstera leaf: short cream dashes sprayed along
  * the veins of every finger, and now and then a finger that is a solid cream sector.
  */
@@ -283,6 +352,7 @@ export const SHAPES = {
   monstera: (L, W, o) => monstera(L, W, o.slits, o.depth, o.gap),
   tetra: (L, W, o) => tetra(L, W, o.slits, o.k),
   pinnatum: (L, W, o) => pinnatum(L, W, o.slits, o.k),
+  flame: (L, W, o) => flame(L, W, o.slits, o.k),
   // Persian shield: a long pointed oval with fine teeth.
   serrate: (L, W) => polyline(mirror(L, W, toothed((t) => 0.5 * Math.pow(Math.sin(Math.PI * t), 0.85), 13, 0.035))),
   // Purple passion: a pointed oval, widest low down, with irregular jagged teeth.
@@ -581,7 +651,8 @@ export function leaf(ctx, x, y, a, o) {
   const L = o.L * vs * grow * (1 - 0.1 * d);
   const W = o.W * vs * grow * (1 - 0.3 * d * (o.curl ?? 1));
   const shape = SHAPES[o.shape] ?? SHAPES.oval;
-  const sw = f1(clamp(L / 15, 1, 2.1));
+  // A split flame leaf is mostly narrow leaflets: a lighter outline keeps them green.
+  const sw = f1(clamp(L / 15, 1, 2.1) * (o.shape === 'flame' && o.slits ? 0.7 : 1));
   const paint = (hex) => (o.dry != null ? ctx.fillD(hex, o.dry) : ctx.fill(hex));
   const base = o.variType === 'edge' || o.variType === 'tricolor' ? o.vari : o.color;
   let s = `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${deg(a)})">`;

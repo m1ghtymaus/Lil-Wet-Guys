@@ -916,6 +916,50 @@ function monstera(ctx) {
   const climbing = ctx.full >= (p.climbAt ?? 1.25);
   const leafAt = (x, y, a, size, slits, k) => leaf(ctx, x, y, a, { ...lf, L: lf.L * size, W: lf.W * size, slits, k });
 
+  if (p.crown && !climbing) {
+    // Burle Marx Flame, before it climbs: the same build as on the pole, only short.
+    // One stem rises from the middle of the pot with its nodes close together, a leaf
+    // at each on a stalk arching out to alternate sides: big low down, smaller toward
+    // the top, the next leaf still rolled at the tip. It lengthens and adds nodes as
+    // it grows, and grown up, drops an aerial root.
+    const reach = ctx.full < 1 ? 0.5 + 0.5 * ctx.full : 1;
+    const h = (8 + 46 * clamp(ctx.full / 1.2)) * (1 - 0.05 * d);
+    const phase = ctx.r(0, 'phase') * Math.PI;
+    const N = 8;
+    const sp = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      sp.push({ x: BX + Math.sin(t * Math.PI * 1.2 + phase) * 2.5 * clamp(ctx.full), y: BY + 1 - h * t, a: 0 });
+    }
+    sp.forEach((q, i) => {
+      const a = sp[Math.max(0, i - 1)], b = sp[Math.min(N, i + 1)];
+      q.a = Math.atan2(b.x - a.x, a.y - b.y);
+    });
+    const n = Math.min(ctx.n(p.count), p.cap ?? 10);
+    const side = ctx.r(0, 'side') < 0.5 ? 0 : 1;
+    let stalks = '';
+    for (let k = 0; k < n; k++) {
+      const u = n === 1 ? 1 : k / (n - 1); // 0 the oldest, lowest node; 1 the newest, at the top
+      if (ctx.drops(k, 0.4, u)) { ctx.fell(lf); continue; }
+      const q = at(sp, n === 1 ? 0.9 : 0.12 + 0.86 * u);
+      const sd = (k + side) % 2 ? 1 : -1;
+      const pet = curve(q.x, q.y, sd * (0.4 + 0.15 * ctx.r(k, 'pa')), sd * (0.95 + 0.3 * ctx.r(k, 'pb') + d * 0.8), lerp(40, 22, u) * reach * (0.88 + 0.24 * ctx.r(k, 'pl')), 8, 1.3);
+      stalks += stem(ctx, pet, p.stem, 2.4);
+      const e = pet[pet.length - 1];
+      const slits = Math.round(lf.slits * lerp(1.1, 0.75, u));
+      // Held out to the side; they hang more the bigger the plant (as on the pole).
+      const la = sd * (1.3 + 0.3 * ctx.r(k, 'la') + 0.35 * clamp(ctx.full - 0.5) + d * 0.7);
+      blades.push({ y: e.y, svg: leafAt(e.x, e.y, la, lerp(0.95, 0.6, u) * (0.9 + 0.2 * ctx.r(k, 'lz')), slits, k) });
+    }
+    if (ctx.full >= 0.9) back += hangingRoot(ctx, at(sp, 0.55), side ? 1 : -1, p.root);
+    back += stalks + stem(ctx, sp, p.stem, 3.4 + 1.2 * clamp(ctx.full));
+    const top = sp[N];
+    if (p.scroll && ctx.full >= 0.5 && !ctx.drops(99, 1, 0.1)) {
+      back += strapLeaf(ctx, curve(top.x, top.y + 1, top.a, top.a + d * 0.6, 26 * reach, 6, 1.2), { color: p.scroll, id: 99, wf: (t) => 4 * PROFILES.taper(t), sw: 1.2 });
+    }
+    return { back, front: front() };
+  }
+
   // Leaves on long stalks from the soil, tallest at the back.
   // On the pole, a fuller ring of old leaves stays round its foot.
   const nBase = climbing ? Math.min(5, ctx.n(2.4)) : Math.min(ctx.n(p.count), p.cap ?? 7);

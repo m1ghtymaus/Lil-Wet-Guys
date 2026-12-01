@@ -3,6 +3,20 @@
 Versions follow MAJOR.MINOR.PATCH: patch for fixes, minor for new features, major
 when updating needs you to do something.
 
+## 0.17.0 — 2026-12-01
+
+### Added
+- Burle Marx Flame (Monstera 'Burle Marx Flame'): one short stem in the middle
+  of the pot with its nodes close together, a leaf at each on a stalk arching
+  out to alternate sides, big low down and smaller toward the top, like a
+  compact version of how it grows on the pole. Young leaves are whole, wavy and
+  bent to one side like little flames; grown ones are cut almost to the midrib
+  into narrow leaflets set wide apart, each a long arc that leaves the midrib
+  and bends up toward the leaf's tip, nested inside the one below so together
+  they make the leaf's oval, every leaflet its own width, reach and bend. Once
+  it's overgrown it climbs a moss pole like the Swiss Cheese Plant. It has a
+  care preset.
+
 ## 0.16.0 — 2026-12-01
 
 ### Added

@@ -211,6 +211,11 @@ SPECIES: dict[str, Species] = {
         "Water when the top 2 inches of soil are dry.",
         feed_ml=5,
     ),
+    "monstera_burle_marx_flame": Species(
+        "Burle Marx Flame", "Monstera 'Burle Marx Flame'", "bright_indirect", 8, 65, 85,
+        "Water when the top 2 inches of soil are dry. Bright light brings out the flame-shaped cuts; give it a moss pole to climb.",
+        feed_ml=5,
+    ),
     "monstera_thai_constellation": Species(
         "Thai Constellation Monstera", "Monstera deliciosa 'Thai Constellation'", "bright_indirect", 8, 65, 85,
         "Water when the top 2 inches are dry. Bright light keeps the speckles strong.",

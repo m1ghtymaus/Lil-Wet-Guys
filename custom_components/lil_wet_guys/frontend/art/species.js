@@ -213,6 +213,14 @@ export const SPECIES = {
     ages: { leaf: { slits: [[0.3, 0], [0.75, 2], [1, 4], [1.8, 5]], holeRows: [[0.5, 0], [1, 2], [1.6, 3]] } },
     leaf: { shape: 'monstera', L: 42, W: 42, slits: 4, color: '#2f6f34' },
   },
+  monstera_burle_marx_flame: {
+    name: 'Burle Marx Flame', latin: "Monstera 'Burle Marx Flame'", rig: 'tree', form: 'monstera', scale: 0.95,
+    crown: true, count: 7, cap: 10, climbAt: 1.25, poleLeaves: 5, stem: '#5a8a3c', root: '#8a6a50', leafGrowth: 0.2, scroll: '#8fc46a',
+    // Young leaves are whole, wavy little flames; grown, they're broad ovals cut into
+    // narrow leaflets set wide apart, more of them the older the plant.
+    ages: { leaf: { slits: [[0.3, 0], [0.7, 3], [1, 4], [1.6, 5]], W: [[0, 26], [0.7, 38], [1, 48]] } },
+    leaf: { shape: 'flame', L: 54, W: 48, slits: 4, color: '#3f8a3c', ribColor: '#9fcf7a' },
+  },
   monstera_thai_constellation: {
     name: 'Thai Constellation Monstera', latin: "Monstera deliciosa 'Thai Constellation'", rig: 'tree', form: 'monstera', scale: 0.95,
     count: 4, cap: 6, climbAt: 1.25, poleLeaves: 5, stem: '#7c9a5a', root: '#8a6a50', leafGrowth: 0.2, scroll: '#b9d690',
