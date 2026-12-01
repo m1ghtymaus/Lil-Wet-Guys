@@ -65,15 +65,23 @@ type LilWetGuysConfigEntry = ConfigEntry[LilWetGuysData]
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Serve the dashboard card and load it on every dashboard."""
     frontend_dir = Path(__file__).parent / "frontend"
+    # The card and the drawing files it imports are served under the version, so an
+    # update changes every file's address and browsers can't keep using old copies
+    # of the drawings with a new card. The plain path stays for anyone who added the
+    # card as a dashboard resource by hand.
+    integration = await async_get_integration(hass, DOMAIN)
+    versioned = f"{URL_BASE}/{integration.version}"
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(URL_BASE, str(frontend_dir), cache_headers=False)]
+        [
+            StaticPathConfig(URL_BASE, str(frontend_dir), cache_headers=False),
+            StaticPathConfig(versioned, str(frontend_dir), cache_headers=False),
+        ]
     )
     hass.http.register_view(ExportDownloadView)
     if "frontend" in hass.config.components:
         from homeassistant.components.frontend import add_extra_js_url  # noqa: PLC0415
 
-        integration = await async_get_integration(hass, DOMAIN)
-        add_extra_js_url(hass, f"{URL_BASE}/{CARD_FILE}?v={integration.version}")
+        add_extra_js_url(hass, f"{versioned}/{CARD_FILE}")
     return True
 
 

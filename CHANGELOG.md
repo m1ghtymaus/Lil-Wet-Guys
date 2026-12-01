@@ -3,6 +3,17 @@
 Versions follow MAJOR.MINOR.PATCH: patch for fixes, minor for new features, major
 when updating needs you to do something.
 
+## 0.17.1 — 2026-12-01
+
+### Fixed
+- After an update, a browser could keep drawing with old copies of the card's
+  drawing files (Home Assistant's offline cache hands out stored copies first),
+  so the Christmas shelf or new plants didn't show until its site data was
+  cleared. The card and every file it loads are now served under the release's
+  version, so each update is picked up on the first load.
+- A dashboard left open now dresses up for a holiday (and back) by itself within
+  a minute, instead of waiting to be reloaded.
+
 ## 0.17.0 — 2026-12-01
 
 ### Added

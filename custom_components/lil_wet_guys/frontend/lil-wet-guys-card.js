@@ -363,10 +363,11 @@ class LilWetGuysCard extends HTMLElement {
         reshelve = true;
       }
     }
-    // Turning holiday decorations on or off redraws the shelf.
-    const festive = plants.some((p) => p.st.attributes.holidays);
-    if (festive !== this._festive) {
-      this._festive = festive;
+    // Turning holiday decorations on or off, or the date reaching (or leaving) a
+    // holiday, redraws the shelf: a dashboard left open changes over by itself.
+    const holiday = this._holiday();
+    if (holiday !== this._holidayShown) {
+      this._holidayShown = holiday;
       reshelve = true;
     }
     if (reshelve) this._queueShelf();
