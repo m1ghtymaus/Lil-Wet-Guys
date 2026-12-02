@@ -253,6 +253,10 @@ SPECIES: dict[str, Species] = {
         "Zebra Plant", "Aphelandra squarrosa 'Dania'", "bright_indirect", 5, 60, 80,
         "Keep the soil evenly moist but never soggy; it drops its lower leaves if it dries out. Likes humidity. Snip off the yellow cone once it fades.",
     ),
+    "coffee_plant": Species(
+        "Coffee Plant", "Coffea arabica", "bright_indirect", 7, 60, 80,
+        "Keep the soil lightly moist: water when the top inch is dry. Likes humidity; brown leaf edges mean too dry or too much sun.",
+    ),
     "persian_shield": Species(
         "Persian Shield", "Strobilanthes dyerianus", "bright_indirect", 5, 60, 80,
         "Keep the soil lightly moist; water when the top inch is dry. Bright light keeps the purple vivid.",

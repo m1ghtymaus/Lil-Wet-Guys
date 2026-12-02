@@ -265,6 +265,11 @@ export const SPECIES = {
     pairs: 5, h: 42, stem: '#5a3b44', bloom: '#f2b81c', wobble: 0.12,
     leaf: { shape: 'elliptic', L: 62, W: 30, color: '#1e4a2b', vari: '#eef2e8', variType: 'ribs', veins: 6, veinW: 0.42, rib: false, gloss: true },
   },
+  coffee_plant: {
+    name: 'Coffee Plant', latin: 'Coffea arabica', rig: 'bushy', form: 'coffee',
+    count: 3, pairs: 4, h: 76, stem: '#5f8a3e', woody: '#8a6f52', wobble: 0.16,
+    leaf: { shape: 'wavy', L: 33, W: 15.5, color: '#2c6a33', vari: '#24592b', variType: 'ribs', veins: 6, veinW: 0.32, ribColor: '#79a85a', gloss: true },
+  },
   persian_shield: {
     name: 'Persian Shield', latin: 'Strobilanthes dyerianus', rig: 'bushy', form: 'obtusifolia', scale: 1.3,
     count: 4, stem: '#5e4a6e', sprawl: 0.5, woody: '#7a6a52', spikes: { n: 2, color: '#b7b2e6', w: 3.6, len: 1.2 },

@@ -3,6 +3,15 @@
 Versions follow MAJOR.MINOR.PATCH: patch for fixes, minor for new features, major
 when updating needs you to do something.
 
+## 0.18.0 — 2026-12-01
+
+### Added
+- Coffee Plant (Coffea arabica): a few slim upright stems, as nurseries pot them,
+  dressed in pairs of glossy, wavy-edged dark green leaves with sunken veins.
+  Grown past 100% the stems turn woody and send out level side branches in tiers;
+  older still it blooms white at the leaf joints and sets clusters of coffee
+  cherries, green ripening to red. It has a care preset.
+
 ## 0.17.1 — 2026-12-01
 
 ### Fixed

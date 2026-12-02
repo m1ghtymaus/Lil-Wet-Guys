@@ -1425,7 +1425,105 @@ function zebra(ctx) {
   return { back };
 }
 
-const BUSHY = { peperomia, obtusifolia, fern, cactus, gynura, zebra };
+/** Coffee in bloom: a few small white stars at a leaf joint. */
+function blossoms(ctx, x, y, n) {
+  let s = '';
+  for (let j = 0; j < n; j++) {
+    const fx = x + ctx.jit(j * 3 + x, 'bx', 4), fy = y + ctx.jit(j * 3 + y, 'by', 3);
+    let d = '';
+    for (let q = 0; q < 5; q++) {
+      const a = (q / 5) * Math.PI * 2 + j;
+      d += `M${f1(fx)} ${f1(fy)}L${f1(fx + Math.sin(a) * 2.8)} ${f1(fy - Math.cos(a) * 2.8)}`;
+    }
+    s += `<path d="${d}" stroke="${ctx.line}" stroke-width="2.6" stroke-linecap="round"/>`
+      + `<path d="${d}" stroke="${ctx.fill('#fbf8ef')}" stroke-width="1.4" stroke-linecap="round"/>`;
+  }
+  return s;
+}
+
+/** Coffee cherries: a tight cluster at a leaf joint, green ripening to red. */
+function cherries(ctx, x, y, n, ripe, id) {
+  const colors = ['#86ad4c', '#d8a43a', '#c8322e', '#8e1f22'];
+  let s = '';
+  for (let j = 0; j < n; j++) {
+    const a = (j / n) * Math.PI * 2 + ctx.r(id, 'cr') * 6;
+    const r = j ? 3.1 : 0;
+    const c = colors[Math.min(3, Math.floor(ripe * 3.2 + ctx.r(id * 7 + j, 'cc') * 1.4))];
+    s += `<circle cx="${f1(x + Math.cos(a) * r)}" cy="${f1(y + Math.sin(a) * r * 0.7)}" r="2.6" fill="${ctx.fill(c)}" stroke="${ctx.line}" stroke-width=".9"/>`;
+  }
+  return s;
+}
+
+function coffee(ctx) {
+  // Coffee: nurseries pot several seedlings together, so it's a few slim upright
+  // stems, each dressed in pairs of glossy, wavy-edged leaves held out flat, biggest
+  // low down. Grown up, the stems turn woody at the base and send out level side
+  // branches in tiers, leaves in pairs along them. Older still, it blooms white at
+  // the leaf joints and sets clusters of cherries, green ripening to red.
+  const { p, d } = ctx;
+  const lf = p.leaf;
+  const m = mature(ctx);
+  // The pot's seedlings don't multiply: an older plant grows taller and branches instead.
+  const n = Math.min((p.count ?? 3) + 1, ctx.n(p.count ?? 3));
+  const pairs = Math.min(7, ctx.n(p.pairs ?? 4, 1));
+  const order = [...Array(n).keys()].sort((u, v) => Math.abs(fan(v, n)) - Math.abs(fan(u, n))); // outer stems behind
+  let back = '';
+  for (const i of order) {
+    const c = fan(i, n) * 0.85 + ctx.jit(i, 'cc', 0.08);
+    const len = (p.h ?? 66) * lerp(1, 0.8, Math.abs(c)) * (0.88 + 0.24 * ctx.r(i, 'cl')) * lerp(0.35, 1, Math.min(1, ctx.full)) * (1 + 0.3 * m);
+    const pts = curve(BX + c * 12, BY + 1, c * 0.2, c * 0.3 + sgn(c || 1) * d * 0.5, len, 10, 1.1);
+    let g = stem(ctx, pts, p.stem, 2.2 + 0.8 * m);
+    if (m > 0.15) g += stem(ctx, sub(pts, 0, 0.25 + 0.3 * m, 4), p.woody, 2.4 + 1.2 * m);
+    let fruit = '';
+    for (let k = 0; k < pairs; k++) {
+      const u = pairs === 1 ? 1 : k / (pairs - 1);
+      const t = lerp(0.22 + 0.12 * m, 0.92, u);
+      const q = at(pts, t);
+      const sc = (1.05 - 0.4 * u) * (0.9 + 0.2 * ctx.r(i * 20 + k, 'cs'));
+      // A level side branch from some of the lower and middle joints, once grown up.
+      const branch = m > 0 && k < pairs - 1 && ctx.r(i * 20 + k, 'cb') < m * 1.1;
+      const bsd = (k + i) % 2 ? 1 : -1;
+      for (const sd of [-1, 1]) {
+        const id = i * 60 + k * 2 + (sd > 0 ? 1 : 0);
+        if (branch && sd === bsd) continue; // the branch grows where that leaf was
+        if (ctx.drops(id)) { if (sd > 0) ctx.fell(lf); continue; }
+        const a = droopTo(q.a + sd * lerp(1.5, 0.95, u) + ctx.jit(id, 'ca', 0.15), 0.2 * (1 - u) + d * 0.55);
+        g += leaf(ctx, q.x, q.y, a, { ...lf, L: lf.L * sc, W: lf.W * sc, k: id });
+      }
+      if (branch) {
+        const bl = (18 + 22 * m) * (0.8 + 0.4 * ctx.r(i * 20 + k, 'bl')) * (1 - 0.3 * u);
+        const bp = curve(q.x, q.y, q.a + bsd * 1.2, bsd * (1.55 + 0.15 * ctx.r(i * 20 + k, 'bd')) + bsd * d * 0.6, bl, 6, 1.2);
+        g += stem(ctx, bp, p.stem, 1.6 + 0.6 * m);
+        const nodes = 2 + Math.round(2 * m);
+        for (let b = 0; b < nodes; b++) {
+          const bq = at(bp, 0.35 + (0.65 * b) / Math.max(1, nodes - 1) * 0.95);
+          for (const up of [-1, 1]) {
+            const id = 400 + i * 60 + k * 6 + b * 2 + (up > 0 ? 1 : 0);
+            if (ctx.drops(id)) continue;
+            const a = droopTo(bq.a + up * bsd * 0.8 + ctx.jit(id, 'ba', 0.15), 0.12 + d * 0.5);
+            g += leaf(ctx, bq.x, bq.y, a, { ...lf, L: lf.L * 0.78 * sc, W: lf.W * 0.78 * sc, k: id });
+          }
+          // Old branches flower, then fruit, in small clusters at their outer leaf joints.
+          if (!ctx.ghost && b > 0 && ctx.r(id9(i, k, b), 'cf') < m - 0.25) {
+            fruit += m > 0.55 && ctx.r(id9(i, k, b), 'cw') < 0.75
+              ? cherries(ctx, bq.x, bq.y + 2, 2 + Math.round(ctx.r(id9(i, k, b), 'cn') * 2), (m - 0.5) * 2, id9(i, k, b))
+              : blossoms(ctx, bq.x, bq.y + 1, 1 + Math.round(ctx.r(id9(i, k, b), 'cn') * 2));
+          }
+        }
+      }
+    }
+    // The newest pair, small and upright at the tip.
+    const e = pts[pts.length - 1];
+    for (const sd of [-1, 1]) {
+      g += leaf(ctx, e.x, e.y, e.a + sd * 0.4, { ...lf, L: lf.L * 0.45, W: lf.W * 0.45, k: i * 60 + 58 + (sd > 0 ? 1 : 0) });
+    }
+    back += g + fruit; // the stem's flowers and cherries show over its own leaves
+  }
+  return { back };
+}
+const id9 = (i, k, b) => 900 + i * 60 + k * 6 + b;
+
+const BUSHY = { peperomia, obtusifolia, fern, cactus, gynura, zebra, coffee };
 const bushy = (ctx) => BUSHY[ctx.p.form](ctx);
 
 export const RIGS = {

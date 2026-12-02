@@ -373,6 +373,20 @@ export const SHAPES = {
     return smooth(pts.map(([x, y]) => [x * c - y * s, x * s + y * c]), true);
   }).reverse().join(''),
   // Alocasia chienlii: a long, narrow arrowhead with a gently wavy edge.
+  // Coffee: a glossy ellipse with a drip tip and a gently rippled edge, each leaf's
+  // ripples (o.k) its own, a little different either side.
+  wavy: (L, W, o) => {
+    const ph = ((((o.k ?? 0) + 1) * 2654435761) >>> 0) % 628 / 100;
+    const half = (sd) => {
+      const out = [];
+      for (let t = 0.05; t < 0.95; t += 0.045) {
+        const w = W * 0.5 * Math.sin(Math.PI * (0.04 + 0.96 * t)) ** 0.75 * (1 - 0.2 * t);
+        out.push([sd * w * (1 + 0.075 * Math.sin(t * 27 + ph + (sd > 0 ? 0 : 1.9))), -L * t]);
+      }
+      return out;
+    };
+    return smooth([[0, L * 0.02], ...half(1), [0, -L * 1.02], ...half(-1).reverse()], true);
+  },
   sagittate: (L, W) => smooth(mirror(L, W, [[0, 0.02], [0.08, 0.17], [0.2, 0.3], [0.33, 0.17], [0.37, -0.04],
     [0.35, -0.2], [0.31, -0.36], [0.28, -0.5], [0.22, -0.64], [0.17, -0.77], [0.09, -0.9], [0, -1]]), true),
 };

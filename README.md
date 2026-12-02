@@ -159,6 +159,7 @@ To change a plant later, use the pencil next to it on the integration page
 - Black Raven ZZ Plant (*Zamioculcas zamiifolia 'Raven'*)
 - Brazil Pothos (*Philodendron hederaceum 'Brasil'*)
 - Burle Marx Flame (*Monstera 'Burle Marx Flame'*)
+- Coffee Plant (*Coffea arabica*)
 - Cylindrical Snake Plant (*Dracaena angolensis*)
 - Dragon Tail Plant (*Epipremnum pinnatum*)
 - Dragon Tree (*Dracaena marginata*)
